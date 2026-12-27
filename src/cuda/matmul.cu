@@ -24,8 +24,8 @@ int tt_tensor_matmul_cuda(const tt_tensor *a, const tt_tensor *b, tt_tensor *out
   size_t num_rows = a->shape[0];
   size_t num_cols = b->shape[1];
   size_t num_inner = a->shape[1];
-  size_t threads_per_width = 3;  // across the "grid" of out
-  size_t threads_per_height = 3; // down the "grid" of out
+  const size_t threads_per_width = 16;
+  const size_t threads_per_height = 16;
 
   size_t block_count_x = (num_cols + threads_per_width - 1) / threads_per_width;
   size_t block_count_y = (num_rows + threads_per_height - 1) / threads_per_height;
@@ -34,8 +34,8 @@ int tt_tensor_matmul_cuda(const tt_tensor *a, const tt_tensor *b, tt_tensor *out
   size_t out_bytes = num_rows * num_cols * sizeof(float);
 
   float *a_d = nullptr, *b_d = nullptr, *out_d = nullptr;
-  dim3 gridDim(block_count_x, block_count_y, 1);
-  dim3 blockDim(threads_per_width, threads_per_height, 1);
+  dim3 gridDim((unsigned int)block_count_x, (unsigned int)block_count_y, 1);
+  dim3 blockDim((unsigned int)threads_per_width, (unsigned int)threads_per_height, 1);
   int status = 1;
 
   if (cudaMalloc((void **)&a_d, a_bytes) != cudaSuccess ||
