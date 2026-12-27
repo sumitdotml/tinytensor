@@ -14,6 +14,13 @@ int main(void) {
   tt_tensor tensor = {0};
   const size_t shape[] = {2, 3, 4};
 
+  if (tt_tensor_create(NULL, 3, shape) == 0) {
+    fprintf(stderr, "tt_tensor_create accepted NULL tensor\n");
+    return 1;
+  }
+
+  tt_tensor_free(NULL);
+
   if (tt_tensor_create(&tensor, 3, shape) != 0) {
     fprintf(stderr, "tt_tensor_create failed\n");
     return 1;
