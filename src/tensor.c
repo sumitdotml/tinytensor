@@ -26,6 +26,11 @@ static int checked_mul_size(size_t a, size_t b, size_t *out) {
 
 int tt_tensor_create(tt_tensor *tensor, size_t ndim, const size_t *shape) {
   size_t numel = 1;
+  size_t bytes = 0;
+
+  if (tensor == NULL) {
+    return 1;
+  }
 
   tt_tensor_reset(tensor);
 
@@ -35,9 +40,15 @@ int tt_tensor_create(tt_tensor *tensor, size_t ndim, const size_t *shape) {
 
   for (size_t i = 0; i < ndim; ++i) {
     if (shape[i] == 0 || checked_mul_size(numel, shape[i], &numel) != 0) {
+      tt_tensor_reset(tensor);
       return 1;
     }
     tensor->shape[i] = shape[i];
+  }
+
+  if (checked_mul_size(numel, sizeof *tensor->data, &bytes) != 0) {
+    tt_tensor_reset(tensor);
+    return 1;
   }
 
   tensor->strides[ndim - 1] = 1;
@@ -45,7 +56,7 @@ int tt_tensor_create(tt_tensor *tensor, size_t ndim, const size_t *shape) {
     tensor->strides[i - 1] = tensor->strides[i] * tensor->shape[i];
   }
 
-  tensor->data = malloc(numel * sizeof *tensor->data);
+  tensor->data = malloc(bytes);
   if (tensor->data == NULL) {
     tt_tensor_reset(tensor);
     return 1;
@@ -57,6 +68,9 @@ int tt_tensor_create(tt_tensor *tensor, size_t ndim, const size_t *shape) {
 }
 
 void tt_tensor_free(tt_tensor *tensor) {
+  if (tensor == NULL) {
+    return;
+  }
   free(tensor->data);
   tt_tensor_reset(tensor);
 }

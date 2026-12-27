@@ -2,12 +2,14 @@
 
 A tiny C tensor library for learning ML runtime internals.
 
-For now: `float32` only (for C), naive CUDA only (no `cudaDeviceSynchronize()` and so on), keeping
+For now: `float32` only, naive CUDA kernels (no shared-memory tiling or async streams yet), keeping
 it tiny.
 
 ## Current Status
 
-Just bootstrapped with a few helpers. Starting off from here :)
+CPU `float32` tensor core is in place through 2D matmul, last-dim softmax, and last-dim RMSNorm,
+with ASan/UBSan tests and simple CPU benchmarks. On the CUDA side, naive elementwise add and 2D
+matmul are wired into the library.
 
 Doing this for mainly learning to write ML internals in C and ultimately CUDA. Will take a
 long time until I become good at distributed ML, but hey gotta start somewhere!
@@ -26,6 +28,7 @@ Local tests and benchmarks save their binaries under the ignored `build/` direct
 make test
 make asan
 make bench
+make cuda-test # requires nvcc and an NVIDIA GPU
 ```
 
 We can run the CUDA kernels on real GPU playgrounds via Modal. For this, we install Modal with
