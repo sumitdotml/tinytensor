@@ -2,14 +2,14 @@
 
 A tiny C tensor library for learning ML runtime internals.
 
-For now: `float32` only, naive CUDA kernels (no shared-memory tiling or async streams yet), keeping
-it tiny.
+For now: `float32` only, simple CUDA kernels (no async streams or register tiling yet), keeping it
+tiny.
 
 ## Current Status
 
 CPU `float32` tensor core is in place through 2D matmul, last-dim softmax, and last-dim RMSNorm,
-with ASan/UBSan tests and simple CPU benchmarks. On the CUDA side, naive elementwise add and 2D
-matmul are wired into the library.
+with ASan/UBSan tests and simple CPU benchmarks. On the CUDA side, elementwise add, naive 2D
+matmul, and 16x16 shared-memory tiled 2D matmul are wired into the library.
 
 Doing this for mainly learning to write ML internals in C and ultimately CUDA. Will take a
 long time until I become good at distributed ML, but hey gotta start somewhere!
